@@ -29,7 +29,8 @@
     (function () {
       var lines = [], box = null;
       function show() { if (box) box.style.display = 'block'; }
-      function render() { if (box) box.textContent = lines.join('\n'); }
+      var info = '';
+      function render() { if (box) box.textContent = (info ? info + '\n\n' : '') + lines.join('\n'); }
       function add(text, visible) {
         lines.push(String(text).slice(0, 500));
         if (lines.length > 30) lines.shift();
@@ -55,9 +56,10 @@
         render();
         try {
           var c = document.createElement('canvas');
-          add('WebGL2: ' + !!c.getContext('webgl2') + ' · WebGL1: ' + !!c.getContext('webgl') +
-              ' · pantalla: ' + innerWidth + 'x' + innerHeight + ' · ratio: ' + devicePixelRatio, false);
-        } catch (x) { add('probe error: ' + x, false); }
+          info = 'WebGL2: ' + !!c.getContext('webgl2') + ' · WebGL1: ' + !!c.getContext('webgl') +
+              ' · pantalla: ' + innerWidth + 'x' + innerHeight + ' · ratio: ' + devicePixelRatio;
+        } catch (x) { info = 'probe error: ' + x; }
+        render();
       });
     })();
   </script>
