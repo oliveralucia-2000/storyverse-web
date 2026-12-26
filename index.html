@@ -53,6 +53,11 @@
       document.addEventListener('DOMContentLoaded', function () {
         box = document.getElementById('svdebug');
         render();
+        try {
+          var c = document.createElement('canvas');
+          add('WebGL2: ' + !!c.getContext('webgl2') + ' · WebGL1: ' + !!c.getContext('webgl') +
+              ' · pantalla: ' + innerWidth + 'x' + innerHeight + ' · ratio: ' + devicePixelRatio, false);
+        } catch (x) { add('probe error: ' + x, false); }
       });
     })();
   </script>
