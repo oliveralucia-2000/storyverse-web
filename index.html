@@ -24,11 +24,44 @@
     #loader small { opacity: .6; letter-spacing: 1px; }
     @keyframes pulse { 0%,100% { transform: scale(.94); opacity: .8 } 50% { transform: scale(1); opacity: 1 } }
   </style>
+  <script>
+    // Error panel: shows errors on screen (only when something fails) so they can be read on phones without a computer.
+    (function () {
+      var lines = [], box = null;
+      function show() { if (box) box.style.display = 'block'; }
+      function render() { if (box) box.textContent = lines.join('\n'); }
+      function add(text, visible) {
+        lines.push(String(text).slice(0, 500));
+        if (lines.length > 30) lines.shift();
+        if (visible) show();
+        render();
+      }
+      function str(a) { return typeof a === 'string' ? a : (a && a.stack) ? a.stack : String(a); }
+      ['log', 'warn', 'error'].forEach(function (k) {
+        var orig = console[k];
+        console[k] = function () {
+          var s = Array.prototype.map.call(arguments, str).join(' ');
+          add(k + ': ' + s, k !== 'log');
+          return orig.apply(console, arguments);
+        };
+      });
+      window.addEventListener('error', function (e) { add('ERROR: ' + e.message + ' ' + (e.filename || '') + ':' + (e.lineno || ''), true); });
+      window.addEventListener('unhandledrejection', function (e) { add('PROMISE: ' + str(e.reason), true); });
+      setTimeout(function () {
+        if (document.getElementById('loader')) add('Sigue cargando a los 25 s. UA: ' + navigator.userAgent, true);
+      }, 25000);
+      document.addEventListener('DOMContentLoaded', function () {
+        box = document.getElementById('svdebug');
+        render();
+      });
+    })();
+  </script>
   <script src="storage.js"></script>
   <script src="storyverse.js" defer></script>
 </head>
 <body>
   <div id="app"></div>
+  <div id="svdebug" style="display:none;position:fixed;left:0;right:0;bottom:0;max-height:50vh;overflow:auto;z-index:999;background:rgba(0,0,0,.92);color:#FFE38A;font:11px/1.35 monospace;padding:10px;white-space:pre-wrap;word-break:break-word"></div>
   <div id="loader"><img src="apple-touch-icon.png" alt=""><p>StoryVerse</p><small>cargando…</small></div>
 </body>
 </html>
