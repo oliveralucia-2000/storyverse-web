@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>StoryVerse</title>
+  <meta name="theme-color" content="#02050F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="StoryVerse">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #02050F; overflow: hidden; overscroll-behavior: none; }
+    #app { position: fixed; left: env(safe-area-inset-left); right: env(safe-area-inset-right);
+           top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom); }
+    #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+              background: linear-gradient(#0B1636, #060D24 55%, #02050F); color: #EFF3FF;
+              font-family: -apple-system, system-ui, sans-serif; z-index: 10; }
+    #loader img { width: 110px; height: 110px; border-radius: 24px; animation: pulse 1.6s ease-in-out infinite; }
+    #loader p { margin-top: 18px; font-weight: 300; letter-spacing: 3px; font-size: 22px; }
+    #loader small { opacity: .6; letter-spacing: 1px; }
+    @keyframes pulse { 0%,100% { transform: scale(.94); opacity: .8 } 50% { transform: scale(1); opacity: 1 } }
+  </style>
+  <script>
+    // Error panel: shows errors on screen (only when something fails) so they can be read on phones without a computer.
+    (function () {
+      var lines = [], box = null;
+      function show() { if (box) box.style.display = 'block'; }
+      var info = '';
+      function render() { if (box) box.textContent = (info ? info + '\n\n' : '') + lines.join('\n'); }
+      function add(text, visible) {
+        lines.push(String(text).slice(0, 500));
+        if (lines.length > 30) lines.shift();
+        if (visible) show();
+        render();
+      }
+      function str(a) { return typeof a === 'string' ? a : (a && a.stack) ? a.stack : String(a); }
+      ['log', 'warn', 'error'].forEach(function (k) {
+        var orig = console[k];
+        console[k] = function () {
+          var s = Array.prototype.map.call(arguments, str).join(' ');
+          add(k + ': ' + s, k !== 'log');
+          return orig.apply(console, arguments);
+        };
+      });
+      window.addEventListener('error', function (e) { add('ERROR: ' + e.message + ' ' + (e.filename || '') + ':' + (e.lineno || ''), true); });
+      window.addEventListener('unhandledrejection', function (e) { add('PROMISE: ' + str(e.reason), true); });
+      setTimeout(function () {
+        if (document.getElementById('loader')) add('Sigue cargando a los 25 s. UA: ' + navigator.userAgent, true);
+      }, 25000);
+      document.addEventListener('DOMContentLoaded', function () {
+        box = document.getElementById('svdebug');
+        render();
+        try {
+          var c = document.createElement('canvas');
+          info = 'WebGL2: ' + !!c.getContext('webgl2') + ' · WebGL1: ' + !!c.getContext('webgl') +
+              ' · pantalla: ' + innerWidth + 'x' + innerHeight + ' · ratio: ' + devicePixelRatio;
+        } catch (x) { info = 'probe error: ' + x; }
+        render();
+      });
+    })();
+  </script>
+  <script src="storage.js"></script>
+  <script src="storyverse.js" defer></script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="svdebug" style="display:none;position:fixed;left:0;right:0;bottom:0;max-height:50vh;overflow:auto;z-index:999;background:rgba(0,0,0,.92);color:#FFE38A;font:11px/1.35 monospace;padding:10px;white-space:pre-wrap;word-break:break-word"></div>
+  <div id="loader"><img src="apple-touch-icon.png" alt=""><p>StoryVerse</p><small>cargando…</small></div>
+</body>
+</html>
