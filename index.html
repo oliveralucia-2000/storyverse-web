@@ -32,7 +32,7 @@
       var info = '';
       function render() { if (box) box.textContent = (info ? info + '\n\n' : '') + lines.join('\n'); }
       function add(text, visible) {
-        lines.push(String(text).slice(0, 500));
+        lines.push(String(text).slice(0, 2000));
         if (lines.length > 30) lines.shift();
         if (visible) show();
         render();
@@ -46,7 +46,10 @@
           return orig.apply(console, arguments);
         };
       });
-      window.addEventListener('error', function (e) { add('ERROR: ' + e.message + ' ' + (e.filename || '') + ':' + (e.lineno || ''), true); });
+      window.addEventListener('error', function (e) {
+        add('ERROR: ' + e.message + ' ' + (e.filename || '') + ':' + (e.lineno || '') +
+            (e.error && e.error.stack ? '\nPILA: ' + e.error.stack : ''), true);
+      });
       window.addEventListener('unhandledrejection', function (e) { add('PROMISE: ' + str(e.reason), true); });
       setTimeout(function () {
         if (document.getElementById('loader')) add('Sigue cargando a los 25 s. UA: ' + navigator.userAgent, true);
